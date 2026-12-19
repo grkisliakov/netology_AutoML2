@@ -1,0 +1,78 @@
+{
+  "stages": {
+    "linear_regression": [
+      {
+        "rmse": 4.118698833999956,
+        "mae": 1.8330829056162172,
+        "r2": 0.9388785652176271,
+        "frac": 0.05,
+        "train_rows": 1442860,
+        "train_seconds": 7.1,
+        "pred_rows": 312880
+      },
+      {
+        "rmse": 4.11533910080271,
+        "mae": 1.828066482860351,
+        "r2": 0.9389782413368688,
+        "frac": 0.1,
+        "train_rows": 2886851,
+        "train_seconds": 6.3,
+        "pred_rows": 312880
+      }
+    ],
+    "random_forest": [
+      {
+        "rmse": 2.1571957117959437,
+        "mae": 0.6864439629052922,
+        "r2": 0.9832331081345016,
+        "frac": 0.05,
+        "train_rows": 1442860,
+        "train_seconds": 224.4,
+        "pred_rows": 312880
+      },
+      {
+        "rmse": 2.0651118252446246,
+        "mae": 0.6592786605865986,
+        "r2": 0.9846340076028776,
+        "frac": 0.1,
+        "train_rows": 2886851,
+        "train_seconds": 408.0,
+        "pred_rows": 312880
+      },
+      {
+        "rmse": 1.9650501407213652,
+        "mae": 0.6389806310174669,
+        "r2": 0.9860870014554523,
+        "frac": 0.2,
+        "train_rows": 5776146,
+        "train_seconds": 753.4,
+        "pred_rows": 312880
+      },
+      {
+        "rmse": 1.8688587311244247,
+        "mae": 0.6209994571092329,
+        "r2": 0.9874157767405511,
+        "frac": 0.4,
+        "train_rows": 11555283,
+        "train_seconds": 1598.0,
+        "pred_rows": 312880
+      }
+    ]
+  },
+  "best_model_name": "random_forest",
+  "best_rmse": 1.8688587311244247,
+  "stopped_early": {
+    "linear_regression": true
+  },
+  "rule": "stop when relative RMSE improvement < 0.005",
+  "fractions": [
+    0.05,
+    0.1,
+    0.2,
+    0.4
+  ],
+  "test_rows": 312880,
+  "test_sample_frac": 0.05,
+  "seed": 42,
+  "target": "fare_amount"
+}

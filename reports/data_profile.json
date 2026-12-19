@@ -1,0 +1,102 @@
+{
+  "total_rows": 35141536,
+  "by_month": {
+    "1": {
+      "trips": 2687776,
+      "fare_mean": 18.076,
+      "fare_sum": 48584506.45,
+      "dist_mean": 3.237,
+      "dur_min_mean": 14.897,
+      "speed_mean": 11.42
+    },
+    "2": {
+      "trips": 2686632,
+      "fare_mean": 18.054,
+      "fare_sum": 48503948.91,
+      "dist_mean": 3.17,
+      "dur_min_mean": 15.285,
+      "speed_mean": 11.061
+    },
+    "3": {
+      "trips": 2996352,
+      "fare_mean": 18.791,
+      "fare_sum": 56304471.89,
+      "dist_mean": 3.332,
+      "dur_min_mean": 16.058,
+      "speed_mean": 11.084
+    },
+    "4": {
+      "trips": 2947682,
+      "fare_mean": 19.077,
+      "fare_sum": 56231476.06,
+      "dist_mean": 3.362,
+      "dur_min_mean": 16.399,
+      "speed_mean": 10.965
+    },
+    "5": {
+      "trips": 3148980,
+      "fare_mean": 19.6,
+      "fare_sum": 61720376.95,
+      "dist_mean": 3.394,
+      "dur_min_mean": 17.429,
+      "speed_mean": 10.533
+    },
+    "6": {
+      "trips": 2962960,
+      "fare_mean": 19.377,
+      "fare_sum": 57413319.78,
+      "dist_mean": 3.39,
+      "dur_min_mean": 16.952,
+      "speed_mean": 10.789
+    },
+    "7": {
+      "trips": 2642010,
+      "fare_mean": 19.681,
+      "fare_sum": 51997304.59,
+      "dist_mean": 3.553,
+      "dur_min_mean": 16.625,
+      "speed_mean": 11.287
+    },
+    "8": {
+      "trips": 2564077,
+      "fare_mean": 19.849,
+      "fare_sum": 50895185.55,
+      "dist_mean": 3.62,
+      "dur_min_mean": 16.73,
+      "speed_mean": 11.385
+    },
+    "9": {
+      "trips": 2983180,
+      "fare_mean": 20.263,
+      "fare_sum": 60448473.53,
+      "dist_mean": 3.501,
+      "dur_min_mean": 18.148,
+      "speed_mean": 10.422
+    },
+    "10": {
+      "trips": 3258237,
+      "fare_mean": 19.969,
+      "fare_sum": 65064755.58,
+      "dist_mean": 3.432,
+      "dur_min_mean": 17.717,
+      "speed_mean": 10.364
+    },
+    "11": {
+      "trips": 3106201,
+      "fare_mean": 19.275,
+      "fare_sum": 59870602.11,
+      "dist_mean": 3.274,
+      "dur_min_mean": 17.169,
+      "speed_mean": 10.299
+    },
+    "12": {
+      "trips": 3157449,
+      "fare_mean": 19.798,
+      "fare_sum": 62511080.08,
+      "dist_mean": 3.265,
+      "dur_min_mean": 18.077,
+      "speed_mean": 9.989
+    }
+  },
+  "fare_total_usd": 679545501.48
+}
