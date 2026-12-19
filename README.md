@@ -1,24 +1,96 @@
-# NYC Taxi Fare Prediction — ML-пайплайн на больших данных (локально, PySpark)
+# NYC Taxi Fare Prediction — ML-пайплайн на больших данных
 
-> Статус: MVP в разработке. Полная документация — после обучения модели.
+Прогноз базового тарифа жёлтого такси Нью-Йорка (`fare_amount`) по признакам,
+известным в момент поездки. Локальное выполнение на одном узле (Apple M1),
+PySpark + Parquet. Payment-компоненты (`total_amount`, `tip_amount`,
+`tolls_amount`, `payment_type`, ...) в признаки **не** входят — это защита от
+leakage: иначе модель «подглядывала» бы в целевой total.
 
-## Задача
-Предсказание базового тарифа поездки (`fare_amount`) жёлтого такси Нью-Йорка
-по известным до/во время поездки признакам. Целевые payment-компоненты
-(`total_amount`, `tip_amount`, `tolls_amount`, ...) в признаки **не** входят
-(защита от leakage).
+## Данные
 
-## Стек
-- Python 3.11, JDK 17, PySpark 3.5.3 (один узел, `local[*]`)
-- Хранение: Parquet (snappy), партиции по году/месяцу
-- Данные: NYC TLC Yellow Taxi Trip Records, 2024 (12 месяцев, ~40 млн поездок)
+- Источник: NYC TLC Yellow Taxi Trip Records, 2024 (официальные monthly parquet;
+  в репозитории загрузка идёт с зеркала Hugging Face `dknoxon/nyc-tlc-yellow-2024-25`,
+  CC-BY-4.0, с фолбэком на официальный CDN TLC).
+- Объём: 12 месяцев, **41.2 млн поездок**, 19 колонок.
+- Файлы: raw Parquet **667 МБ** против ~4.2 ГБ в эквивалентном CSV
+  (замер на срезе 200k строк: CSV в ~6 раз больше Parquet) — сжатие и колоночное
+  хранение видны прямо на размере.
+- После валидации и дедупликации: **35.1 млн строк** (silver/gold).
+  Правила качества: `trip_distance>0`, `fare_amount>0` (в сырых TLC есть тарифы
+  до −999 и $335k — отрезаны капы fare≤$500, distance≤150 миль, speed≤150 mph,
+  длительность 1 мин–6 ч, pickup только в 2024). ETL завершается quality gate:
+  падение, если границы нарушены.
 
-## Запуск (черновик, уточняется по мере готовности)
+## Архитектура (один узел)
+
+```mermaid
+flowchart LR
+    A[TLC monthly Parquet<br/>data/raw, 667 MB] --> B[ETL: схема, касты,<br/>фильтры, дедуп]
+    B --> C[Silver Parquet<br/>snappy, партиции year/month<br/>1.3 GB]
+    C --> D[Gold Parquet<br/>без leakage-колонок<br/>502 MB]
+    D --> E[Временной сплит<br/>train янв–окт / test ноя–дек]
+    E --> F[LinearRegression<br/>one-hot зон]
+    E --> G[RandomForest<br/>ordinal-коды зон]
+    F --> H[metrics.json<br/>models/best_model]
+    G --> H
+    H --> I[Визуализации<br/>reports/figures]
+```
+
+Слои хранения: raw (как скачано) → silver (чистые типы + производные признаки:
+час, день недели, длительность, средняя скорость) → gold (только model-safe
+признаки + таргет). Партиционирование по `pickup_year/pickup_month`, сжатие
+snappy. Кеширование: `silver.cache()` при подсчёте в ETL, `train_sample.cache()`
+перед обучением обеих моделей.
+
+## Модель и результаты
+
+Временной сплит без шаффла (train: pickup_date < 2024-11-01, test: ноя–дек),
+обучение на 5% выборке ({train: 1 443 860, test: 312 880} строк, seed=42).
+
+| Модель | RMSE | MAE | R² | Время обучения |
+|---|---|---|---|---|
+| LinearRegression (one-hot зон) | 4.12 | 1.83 | 0.939 | 7.5 c |
+| **RandomForestRegressor (лучшая)** | **2.16** | **0.69** | **0.983** | 225 c |
+
+Нюансы Spark ML, найденные на практике и отражённые в `src/train.py`:
+one-hot (~530 разреженных признаков) даёт OOM RandomForest на heap;
+порядковые коды зон требуют `maxBins=300` (≥ числа значений зоны).
+
+Визуализации (`reports/figures/`): predicted vs actual, распределение остатков,
+fare vs trip_distance. Метрики: `reports/metrics.json`, модель: `models/best_model`.
+
+## Запуск
+
+Требуется: Python 3.11, JDK 17 (на macOS: `brew install openjdk@17`), 8+ ГБ RAM.
+
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 export PATH="$JAVA_HOME/bin:$PATH"
-.venv/bin/python src/download_data.py
-.venv/bin/python src/etl.py
-.venv/bin/python src/train.py
-.venv/bin/python src/visualize.py
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+bash run_pipeline.sh   # download → etl → train → visualize
 ```
+
+Или по шагам: `.venv/bin/python src/download_data.py`, `src/etl.py`,
+`src/train.py`, `src/visualize.py` (у каждого `--help` с параметрами путей).
+
+## Структура
+
+```
+src/download_data.py  — скачивание monthly parquet (skip существующих)
+src/etl.py            — raw → silver → gold, фильтры, quality gate
+src/train.py          — сплит, пайплайны моделей, метрики, сохранение
+src/visualize.py      — графики по predictions_sample.csv
+src/spark_utils.py    — сессия Spark (local[*], 16 shuffle partitions)
+run_pipeline.sh       — DAG из 4 стадий одной командой
+data/                 — raw/silver/gold (не в git)
+reports/, models/     — метрики, графики, обученная модель
+```
+
+## Ограничения
+
+Выполнено локально на одной машине; в Yandex DataSphere/Object Storage
+проект не переносился (осознанный выбор: скорость итераций; по ТЗ для
+локальной машины допустим один узел вычислений). Обучение — на 5% выборке
+после ETL на полных данных; полный проход RF на 35 млн строк на одной машине
+нецелесообразен по времени.

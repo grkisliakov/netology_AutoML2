@@ -1,0 +1,56 @@
+{
+  "models": {
+    "linear_regression": {
+      "rmse": 4.118698833999956,
+      "mae": 1.8330829056162172,
+      "r2": 0.9388785652176271,
+      "train_seconds": 7.519
+    },
+    "random_forest": {
+      "rmse": 2.1571957117959437,
+      "mae": 0.6864439629052922,
+      "r2": 0.9832331081345016,
+      "train_seconds": 224.539
+    }
+  },
+  "best": "random_forest",
+  "train_rows": 1442860,
+  "test_rows": 312880,
+  "target": "fare_amount",
+  "features": [
+    "trip_distance",
+    "passenger_count",
+    "RatecodeID",
+    "trip_duration_sec",
+    "avg_speed_mph",
+    "pickup_hour",
+    "pickup_dow",
+    "PULocationID",
+    "DOLocationID",
+    "VendorID"
+  ],
+  "encoding": {
+    "linear_regression": "StringIndexer + OneHotEncoder",
+    "random_forest": "StringIndexer ordinal codes (one-hot OOM)"
+  },
+  "excluded_leakage": [
+    "total_amount",
+    "tip_amount",
+    "tolls_amount",
+    "extra",
+    "mta_tax",
+    "improvement_surcharge",
+    "congestion_surcharge",
+    "Airport_fee",
+    "payment_type",
+    "store_and_fwd_flag"
+  ],
+  "split": {
+    "type": "temporal",
+    "train_filter": "pickup_date < 2024-11-01",
+    "test_filter": "pickup_date >= 2024-11-01",
+    "train_sample_frac": 0.05,
+    "test_sample_frac": 0.05,
+    "seed": 42
+  }
+}
